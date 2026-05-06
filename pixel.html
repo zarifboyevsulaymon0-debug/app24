@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Pixel Editor - Junior Dev</title>
+    <style>
+        :root { --bg: #1a1a1a; --accent: #ff4757; --card: #2f3542; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .editor-container { background: var(--card); padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 600px; width: 100%; text-align: center; }
+        canvas { max-width: 100%; border-radius: 8px; margin: 15px 0; background: #000; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        label { font-size: 12px; display: block; margin-bottom: 5px; color: #a4b0be; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+        .btn-group { margin-top: 20px; display: flex; gap: 10px; }
+        button, .upload-label { flex: 1; padding: 10px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .upload-label { background: var(--accent); color: white; }
+        button { background: #57606f; color: white; }
+        button:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<div class="editor-container">
+    <h2>📸 Pixel Editor v1.0</h2>
+    
+    <label class="upload-label">
+        RASM YUKLASH ⬆️
+        <input type="file" id="upload" hidden accept="image/*">
+    </label>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="controls">
+        <div>
+            <label>Yorqinlik (Brightness)</label>
+            <input type="range" id="brightness" min="0" max="200" value="100">
+        </div>
+        <div>
+            <label>Kontrast (Contrast)</label>
+            <input type="range" id="contrast" min="0" max="200" value="100">
+        </div>
+        <div>
+            <label>Kulrang (Grayscale)</label>
+            <input type="range" id="grayscale" min="0" max="100" value="0">
+        </div>
+        <div>
+            <label>Saturatsiya (Saturate)</label>
+            <input type="range" id="saturate" min="0" max="200" value="100">
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button onclick="resetFilters()">QAYTA TIKLASH 🔄</button>
+        <button onclick="downloadImg()" style="background: #2ed573;">SAQLASH 💾</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const upload = document.getElementById('upload');
+    const filters = document.querySelectorAll('input[type="range"]');
+    let img = new Image();
+
+    upload.addEventListener('change', (e) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                applyFilters();
+            }
+            img.src = reader.result;
+        }
+        reader.readAsDataURL(e.target.files[0]);
+    });
+
+    filters.forEach(f => f.addEventListener('input', applyFilters));
+
+    function applyFilters() {
+        const b = document.getElementById('brightness').value;
+        const c = document.getElementById('contrast').value;
+        const g = document.getElementById('grayscale').value;
+        const s = document.getElementById('saturate').value;
+
+        ctx.filter = `brightness(${b}%) contrast(${c}%) grayscale(${g}%) saturate(${s}%)`;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    }
+
+    function resetFilters() {
+        filters.forEach(f => f.value = f.getAttribute('value'));
+        applyFilters();
+    }
+
+    function downloadImg() {
+        const link = document.createElement('a');
+        link.download = 'edited-image.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+</script>
+
+</body>
+</html>
